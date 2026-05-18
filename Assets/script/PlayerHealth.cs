@@ -14,15 +14,24 @@ public class HeartHealth : MonoBehaviour
     public Sprite fullHeart;
     public Sprite emptyHeart;
 
+    private SpriteRenderer sr;
+
     void Start()
     {
         currentHealth = maxHealth;
+
+        sr = GetComponent<SpriteRenderer>();
+
         UpdateHearts();
     }
 
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
+
+        // Flash rouge
+        sr.color = Color.red;
+        Invoke(nameof(ResetColor), 0.1f);
 
         if (currentHealth < 0)
             currentHealth = 0;
@@ -33,6 +42,11 @@ public class HeartHealth : MonoBehaviour
         {
             Die();
         }
+    }
+
+    void ResetColor()
+    {
+        sr.color = Color.white;
     }
 
     public void Heal(int amount)

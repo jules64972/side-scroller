@@ -19,15 +19,18 @@ public class TankShoot : MonoBehaviour
     public float reloadTime = 1.5f;
     private bool isReloading = false;
 
-    
+    [Header("Sound")]
+    public AudioClip shootSound;
 
-   
+    private AudioSource audioSource;
 
-    // 
+    // Animation
     public Animator myAnimator;
 
-   
-    
+    void Start()
+    {
+        audioSource = GetComponent<AudioSource>();
+    }
 
     void Update()
     {
@@ -36,40 +39,53 @@ public class TankShoot : MonoBehaviour
 
         Vector2 direction = firePoint.right;
         Vector2 velocity = direction * projectileSpeed;
-      
 
         if (Input.GetKeyDown(KeyCode.Space) && Time.time >= nextFireTime)
         {
             Shoot();
+
             nextFireTime = Time.time + fireRate;
+
             StartCoroutine(Reload());
-           
         }
     }
 
     void Shoot()
     {
-        GameObject proj = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
+        GameObject proj = Instantiate(
+            projectilePrefab,
+            firePoint.position,
+            firePoint.rotation
+        );
+
         Debug.Log(proj);
+
+        // Son de tir
+        if (shootSound != null)
+        {
+            audioSource.PlayOneShot(shootSound);
+        }
+
         // Animation
         myAnimator.SetFloat("shoot", 0.5f);
+
         StartCoroutine(EndAnim());
 
         Projectile p = proj.GetComponent<Projectile>();
+
         p.speed = projectileSpeed;
         p.damage = projectileDamage;
         p.range = projectileRange;
 
-
-
         Vector2 direction = firePoint.right;
+
         p.Launch(direction);
     }
 
     IEnumerator EndAnim()
     {
-
         yield return new WaitForSeconds(0.08f);
+
         myAnimator.SetFloat("shoot", 0f);
     }
 
@@ -83,10 +99,8 @@ public class TankShoot : MonoBehaviour
         {
             timer += Time.deltaTime;
 
-           
             yield return null;
         }
-
 
         isReloading = false;
     }

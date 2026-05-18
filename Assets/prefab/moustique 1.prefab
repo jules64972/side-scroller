@@ -138,10 +138,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dadc1cf7d7538f4469ba076cb7715f39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlyingEnemy
-  zoneSize: {x: 8.56, y: 7.6, z: 0}
   speed: 1.63
-  changeTargetTime: 2.59
-  target: {fileID: 3153591341670966433}
+  zoneWidth: 5
+  zoneHeight: 3
 --- !u!114 &5551757595706268429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156,6 +155,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 200
   dropPrefab: {fileID: 3191335286471182499, guid: d789cb1993a20ff40ac9777b032dd081, type: 3}
+  deadSpritePrefab: {fileID: 6416365912536784245, guid: b4300b4533bf9404db599d0f932d81db, type: 3}
 --- !u!61 &3228838436577456474
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -219,6 +219,7 @@ MonoBehaviour:
   target: {fileID: 0}
   fireRate: 0.3
   projectileSpeed: 11
+  shootRange: 20
 --- !u!1 &2393813754622821404
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,47 +2,83 @@ using UnityEngine;
 
 public class EnemyShooter2D : MonoBehaviour
 {
-    [Header("Références")]
-    public Transform firePoint;          // Position d'où partent les projectiles
-    public GameObject projectilePrefab;  // Le prefab du projectile (avec Rigidbody2D)
-    public Transform target;             // Le joueur
+    public Transform firePoint;
+    public GameObject projectilePrefab;
+    public Transform target;
 
-    [Header("Paramètres de tir")]
-    public float fireRate = 1f;          // Tirs par seconde
-    public float projectileSpeed = 10f;  // Vitesse du projectile
+    public float fireRate = 1f;
+    public float projectileSpeed = 10f;
+
+    public float shootRange = 8f;
 
     private float fireCooldown = 0f;
 
     void Update()
     {
-        if (target == null) return;
+        if (target == null)
+            return;
 
         fireCooldown -= Time.deltaTime;
 
-        if (fireCooldown <= 0f)
+        if (PlayerInFront() && fireCooldown <= 0f)
         {
             Shoot();
+
             fireCooldown = 1f / fireRate;
         }
     }
 
+    bool PlayerInFront()
+    {
+        Vector2 directionToPlayer =
+            (target.position - transform.position).normalized;
+
+        float distance =
+            Vector2.Distance(transform.position, target.position);
+
+        if (distance > shootRange)
+            return false;
+
+        // Vérifie devant
+        float dot = Vector2.Dot(
+            -transform.right,
+            directionToPlayer
+        );
+
+        return dot > 0.3f;
+    }
+
     void Shoot()
     {
-        // Instancie le projectile
-        GameObject proj = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);
+        GameObject proj = Instantiate(
+            projectilePrefab,
+            firePoint.position,
+            Quaternion.identity
+        );
 
-        // Direction vers le joueur
-        Vector2 direction = (target.position - firePoint.position).normalized;
+        Vector2 direction =
+            (target.position - firePoint.position).normalized;
 
-        // Récupère le Rigidbody2D
         Rigidbody2D rb = proj.GetComponent<Rigidbody2D>();
+
         if (rb != null)
         {
             rb.linearVelocity = direction * projectileSpeed;
         }
-        else
-        {
-            Debug.LogError("Le projectile n'a PAS de Rigidbody2D !");
-        }
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+
+        Gizmos.DrawWireSphere(
+            transform.position,
+            shootRange
+        );
+
+        Gizmos.DrawLine(
+            transform.position,
+            transform.position + (-transform.right * shootRange)
+        );
     }
 }

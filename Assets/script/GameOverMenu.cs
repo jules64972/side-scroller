@@ -3,8 +3,10 @@ using UnityEngine.SceneManagement;
 
 public class GameOverMenu : MonoBehaviour
 {
-    public void RestartGame()
+    public void RestartLevel()
     {
-        SceneManager.LoadScene("lvl1");
+        ResourceCounter.RestoreLevelStart();
+
+        SceneManager.LoadScene("Lvl1");
     }
 }

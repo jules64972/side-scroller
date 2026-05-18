@@ -5,7 +5,10 @@ public class Health : MonoBehaviour
     public float maxHealth = 100f;
     private float currentHealth;
 
-    public GameObject dropPrefab; // prefab à faire apparaître
+    public GameObject dropPrefab;
+
+    // Sprite mort
+    public GameObject deadSpritePrefab;
 
     void Start()
     {
@@ -24,12 +27,23 @@ public class Health : MonoBehaviour
 
     void Die()
     {
-        // Spawn exactement à la position de l'ennemi
+        // Spawn des ressources
         if (dropPrefab != null)
         {
             Instantiate(dropPrefab, transform.position, Quaternion.identity);
         }
 
+        // Spawn du sprite mort
+        if (deadSpritePrefab != null)
+        {
+            Instantiate(
+                deadSpritePrefab,
+                transform.position,
+                Quaternion.identity
+            );
+        }
+
+        // Détruit l'ennemi
         Destroy(gameObject);
     }
 }

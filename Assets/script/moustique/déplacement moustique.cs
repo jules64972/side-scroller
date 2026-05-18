@@ -2,63 +2,54 @@ using UnityEngine;
 
 public class MosquitoMovement : MonoBehaviour
 {
-    [Header("Zone interne du moustique")]
-    public Vector3 zoneSize = new Vector3(6f, 4f, 6f);
-
-    [Header("Mouvement")]
+    [Header("Movement")]
     public float speed = 2f;
-    public float changeTargetTime = 2f;
 
-    private Vector3 zoneCenter;
-    private Vector3 targetPosition;
-    private float timer;
+    [Header("Zone Size")]
+    public float zoneWidth = 5f;
+    public float zoneHeight = 3f;
 
-    public Transform target;
+    private Vector2 startPosition;
+    private Vector2 targetPosition;
 
     void Start()
     {
-        // La zone est centrée là où le moustique apparaît
-        zoneCenter = target.position;
-        SetNewTarget();
+        startPosition = transform.position;
+
+        ChooseNewTarget();
     }
 
     void Update()
     {
-        timer += Time.deltaTime;
+        Move();
+    }
 
-        transform.localPosition = Vector3.Lerp(
-            transform.localPosition,
+    void Move()
+    {
+        transform.position = Vector2.MoveTowards(
+            transform.position,
             targetPosition,
             speed * Time.deltaTime
         );
-            
 
-
-        
-
-        if (timer >= changeTargetTime || Vector3.Distance(transform.position, targetPosition) < 0.3f)
+        if (Vector2.Distance(transform.position, targetPosition) < 0.1f)
         {
-            SetNewTarget();
+            ChooseNewTarget();
         }
     }
 
-    void SetNewTarget()
+    void ChooseNewTarget()
     {
-        timer = 0f;
-
-        Vector3 randomOffset = new Vector3(
-            Random.Range(-zoneSize.x / 2, zoneSize.x / 2),
-            Random.Range(-zoneSize.y / 2, zoneSize.y / 2),
-            Random.Range(-zoneSize.z / 2, zoneSize.z / 2)
+        float randomX = Random.Range(
+            startPosition.x - zoneWidth,
+            startPosition.x + zoneWidth
         );
 
-        targetPosition = zoneCenter + randomOffset;
-    }
+        float randomY = Random.Range(
+            startPosition.y - zoneHeight,
+            startPosition.y + zoneHeight
+        );
 
-    // Visualisation de la zone (éditeur uniquement)
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireCube(zoneCenter == Vector3.zero ? transform.localPosition : zoneCenter, zoneSize);
+        targetPosition = new Vector2(randomX, randomY);
     }
 }
